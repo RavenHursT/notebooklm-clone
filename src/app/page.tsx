@@ -1,6 +1,7 @@
+import Link from "next/link";
 import { BookOpen, Sparkles } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -9,8 +10,11 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
+import { hasSupabaseEnv } from "@/lib/supabase/env";
+
 const HomePage = () => {
   const isVercel = process.env.VERCEL === "1";
+  const supabaseConfigured = hasSupabaseEnv();
 
   return (
     <main
@@ -104,11 +108,11 @@ const HomePage = () => {
               "
             >
               <Sparkles className="size-4" />
-              Phase 1 complete
+              Phase 2 complete
             </CardTitle>
             <CardDescription>
-              Next.js, shadcn/ui, and CI/CD are wired up. Supabase, RAG chat, and
-              Studio artifacts arrive in upcoming phases.
+              Supabase Auth (email + Google), the isolated nlm schema, RLS, and
+              notebook management are ready. Document upload and RAG chat arrive next.
             </CardDescription>
           </CardHeader>
           <CardContent
@@ -118,12 +122,39 @@ const HomePage = () => {
               gap-3
             "
           >
-            <Button disabled variant="default">
-              Open a notebook
-            </Button>
-            <p className="text-muted-foreground text-xs">
-              Authentication and notebooks land in Phase 2.
-            </p>
+            {supabaseConfigured ? (
+              <>
+                <Link href="/notebooks" className={buttonVariants()}>
+                  Open notebooks
+                </Link>
+                <div
+                  className="
+                    flex
+                    gap-2
+                  "
+                >
+                  <Link
+                    href="/login"
+                    className={buttonVariants({ variant: "outline", className: "flex-1" })}
+                  >
+                    Log in
+                  </Link>
+                  <Link
+                    href="/signup"
+                    className={buttonVariants({ variant: "outline", className: "flex-1" })}
+                  >
+                    Sign up
+                  </Link>
+                </div>
+              </>
+            ) : (
+              <>
+                <Button disabled>Open notebooks</Button>
+                <p className="text-muted-foreground text-xs">
+                  Add Supabase env vars to `.env.local` to enable auth and notebooks.
+                </p>
+              </>
+            )}
           </CardContent>
         </Card>
       </div>

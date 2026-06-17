@@ -1,0 +1,26 @@
+const getRequiredEnv = (name: string) => {
+  const value = process.env[name];
+
+  return value && value.length > 0
+    ? value
+    : (() => {
+        throw new Error(`Missing required environment variable: ${name}`);
+      })();
+};
+
+export const getSupabaseEnv = () => ({
+  url: getRequiredEnv("NEXT_PUBLIC_SUPABASE_URL"),
+  publishableKey: getRequiredEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"),
+});
+
+export const hasSupabaseEnv = () =>
+  Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+  );
+
+export const getSiteUrl = (requestOrigin?: string | null) =>
+  requestOrigin ??
+  (process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : "http://localhost:3000");

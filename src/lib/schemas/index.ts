@@ -1,0 +1,31 @@
+import { z } from "zod";
+
+export { createNotebookInputSchema, uploadDocumentInputSchema } from "./notebook";
+export type { CreateNotebookInput, UploadDocumentInput } from "./notebook";
+
+export { chatRequestSchema, citationSchema } from "./chat";
+export type { ChatRequest, Citation } from "./chat";
+
+export {
+  artifactTypeSchema,
+  studioGenerateRequestSchema,
+  summaryArtifactSchema,
+  mindMapArtifactSchema,
+  quizArtifactSchema,
+  flashcardsArtifactSchema,
+  reportArtifactSchema,
+} from "./studio";
+export type { StudioGenerateRequest } from "./studio";
+
+export const signInInputSchema = z.object({
+  email: z.email(),
+  password: z.string().min(6),
+});
+
+export const signUpInputSchema = z.object({
+  email: z.email(),
+  password: z.string().min(6),
+});
+
+export type SignInInput = z.infer<typeof signInInputSchema>;
+export type SignUpInput = z.infer<typeof signUpInputSchema>;

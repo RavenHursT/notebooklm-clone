@@ -6,9 +6,17 @@ A NotebookLM-style app: upload documents, chat with grounded RAG answers, and ge
 
 - Next.js 16 (App Router), React 19, TypeScript
 - Tailwind CSS 4 + shadcn/ui
-- Supabase (Postgres + Auth + Storage + pgvector) — Phase 2+
+- Supabase (`nlm` schema, Auth, Storage, pgvector)
 - OpenRouter + Vercel AI SDK — Phase 3+
 - LangGraph agent orchestration — Phase 4+
+
+## Auth (Phase 2)
+
+- Email/password sign-up and login (email confirmation disabled in Supabase)
+- Google OAuth via **Continue with Google** on `/login` and `/signup`
+- Configure Google provider in [Supabase Auth](https://supabase.com/dashboard/project/btkosmrvhzsjewpjgjfi/auth/providers) and add redirect URLs:
+  - `http://localhost:3000/auth/callback`
+  - `https://notebooklm-clone-dun.vercel.app/auth/callback`
 
 ## Local development
 
