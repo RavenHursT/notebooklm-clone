@@ -1,16 +1,19 @@
-const getRequiredEnv = (name: string) => {
-  const value = process.env[name];
-
-  return value && value.length > 0
+const assertRequiredEnv = (value: string | undefined, name: string) =>
+  value && value.length > 0
     ? value
     : (() => {
         throw new Error(`Missing required environment variable: ${name}`);
       })();
-};
 
 export const getSupabaseEnv = () => ({
-  url: getRequiredEnv("NEXT_PUBLIC_SUPABASE_URL"),
-  publishableKey: getRequiredEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"),
+  url: assertRequiredEnv(
+    process.env.NEXT_PUBLIC_SUPABASE_URL,
+    "NEXT_PUBLIC_SUPABASE_URL",
+  ),
+  publishableKey: assertRequiredEnv(
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+    "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+  ),
 });
 
 export const hasSupabaseEnv = () =>

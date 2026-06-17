@@ -108,11 +108,11 @@ const HomePage = () => {
               "
             >
               <Sparkles className="size-4" />
-              Phase 2 complete
+              Phase 3 complete
             </CardTitle>
             <CardDescription>
-              Supabase Auth (email + Google), the isolated nlm schema, RLS, and
-              notebook management are ready. Document upload and RAG chat arrive next.
+              Supabase Auth (email + Google), the isolated nlm schema, RLS, notebook
+              management, and document upload with RAG ingest are ready. Chat and Studio arrive next.
             </CardDescription>
           </CardHeader>
           <CardContent

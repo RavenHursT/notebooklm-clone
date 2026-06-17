@@ -18,6 +18,14 @@ A NotebookLM-style app: upload documents, chat with grounded RAG answers, and ge
   - `http://localhost:3000/auth/callback`
   - `https://notebooklm-clone-dun.vercel.app/auth/callback`
 
+## Documents (Phase 3)
+
+- Upload `.txt`, `.md`, `.pdf`, or `.docx` sources (max 20 MB) from a notebook workspace
+- Paste a public URL or use **Discover** (Tavily web search) to find sources, then confirm which links to add
+- Background ingest: parse → LangChain chunk (800 / 150 overlap) → OpenRouter Nemotron embeddings → auto-summary
+- Requires `OPENROUTER_API_KEY` in `.env.local` for embedding and summary generation
+- Requires `TAVILY_API_KEY` in `.env.local` for web source discovery
+
 ## Local development
 
 ```bash

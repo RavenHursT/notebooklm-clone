@@ -1,7 +1,29 @@
 import { z } from "zod";
 
-export { createNotebookInputSchema, uploadDocumentInputSchema } from "./notebook";
-export type { CreateNotebookInput, UploadDocumentInput } from "./notebook";
+export {
+  createNotebookInputSchema,
+  uploadDocumentInputSchema,
+  registerUploadedDocumentInputSchema,
+  deleteDocumentInputSchema,
+  retryDocumentInputSchema,
+  addSourceFromUrlInputSchema,
+  discoverSourcesInputSchema,
+  discoveredSourceCandidateSchema,
+  discoverSourcesResultSchema,
+  sourceOriginSchema,
+} from "./notebook";
+export type {
+  CreateNotebookInput,
+  UploadDocumentInput,
+  RegisterUploadedDocumentInput,
+  DeleteDocumentInput,
+  RetryDocumentInput,
+  AddSourceFromUrlInput,
+  DiscoverSourcesInput,
+  DiscoveredSourceCandidate,
+  DiscoverSourcesResult,
+  SourceOrigin,
+} from "./notebook";
 
 export { chatRequestSchema, citationSchema } from "./chat";
 export type { ChatRequest, Citation } from "./chat";
