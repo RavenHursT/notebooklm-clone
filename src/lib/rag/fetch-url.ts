@@ -1,9 +1,6 @@
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 
-import { Readability } from "@mozilla/readability";
-import { JSDOM } from "jsdom";
-
 import { hasTavilyEnv } from "@/lib/ai/models";
 import { extractUrlContent } from "@/lib/search/tavily";
 
@@ -108,6 +105,13 @@ const stripHtml = (html: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
+const extractTitleFromHtml = (html: string, fallback: string) => {
+  const match = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  const title = match?.[1]?.replace(/\s+/g, " ").trim();
+
+  return title || fallback;
+};
+
 const buildPageFromText = ({
   title,
   text,
@@ -166,10 +170,8 @@ const parseFetchedResponse = async (response: Response, url: string) => {
   }
 
   const html = await response.text();
-  const dom = new JSDOM(html, { url: normalizedUrl });
-  const readable = new Readability(dom.window.document).parse();
-  const text = readable?.textContent?.trim() ?? stripHtml(html);
-  const title = readable?.title?.trim() || new URL(normalizedUrl).hostname;
+  const text = stripHtml(html);
+  const title = extractTitleFromHtml(html, new URL(normalizedUrl).hostname);
 
   return buildPageFromText({
     title,
