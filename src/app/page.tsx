@@ -10,6 +10,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
+import { getEnvVarSetupMessage } from "@/lib/env-setup";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
 
 const HomePage = () => {
@@ -151,7 +152,7 @@ const HomePage = () => {
               <>
                 <Button disabled>Open notebooks</Button>
                 <p className="text-muted-foreground text-xs">
-                  Add Supabase env vars to `.env.local` to enable auth and notebooks.
+                  {getEnvVarSetupMessage("NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY")}
                 </p>
               </>
             )}

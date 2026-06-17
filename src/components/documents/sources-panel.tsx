@@ -7,6 +7,7 @@ import {
 } from "@/components/ui/card";
 import { listDocumentsForNotebook } from "@/lib/db/queries/documents";
 import { getExistingSourceUrlSet } from "@/lib/documents/source-metadata";
+import { getEnvVarSetupMessage } from "@/lib/env-setup";
 import { hasOpenRouterEnv, hasTavilyEnv } from "@/lib/ai/models";
 
 import { DocumentList } from "./document-list";
@@ -54,8 +55,7 @@ export const SourcesPanel = async ({ notebookId }: SourcesPanelProps) => {
               text-amber-900
             "
           >
-            Add `OPENROUTER_API_KEY` to `.env.local` to enable embedding and auto-summary during
-            ingest.
+            {getEnvVarSetupMessage("OPENROUTER_API_KEY")}
           </p>
         ) : null}
         {!tavilyConfigured ? (
@@ -71,7 +71,7 @@ export const SourcesPanel = async ({ notebookId }: SourcesPanelProps) => {
               text-amber-900
             "
           >
-            Add `TAVILY_API_KEY` to `.env.local` to enable web source discovery.
+            {getEnvVarSetupMessage("TAVILY_API_KEY")}
           </p>
         ) : null}
         <DocumentList documents={documents} notebookId={notebookId} />
