@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 
 import { createClient } from "@/lib/supabase/server";
-import { getSiteUrl } from "@/lib/supabase/env";
+import { getSiteUrlFromHeaders } from "@/lib/supabase/env";
 import {
   signInInputSchema,
   signUpInputSchema,
@@ -67,7 +67,7 @@ export const signUp = async (
 export const signInWithGoogle = async (formData: FormData) => {
   const supabase = await createClient();
   const headersList = await headers();
-  const origin = getSiteUrl(headersList.get("origin"));
+  const origin = getSiteUrlFromHeaders(headersList);
   const nextPath = formData.get("next");
   const callbackUrl = new URL("/auth/callback", origin);
 

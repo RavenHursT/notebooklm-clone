@@ -14,7 +14,9 @@ A NotebookLM-style app: upload documents, chat with grounded RAG answers, and ge
 
 - Email/password sign-up and login (email confirmation disabled in Supabase)
 - Google OAuth via **Continue with Google** on `/login` and `/signup`
-- Configure Google provider in [Supabase Auth](https://supabase.com/dashboard/project/btkosmrvhzsjewpjgjfi/auth/providers) and add redirect URLs:
+- Set `NEXT_PUBLIC_SITE_URL` in production (e.g. `https://notebooklm-clone-dun.vercel.app`) so OAuth redirects return to the deployed app
+- Configure Google provider in [Supabase Auth](https://supabase.com/dashboard/project/btkosmrvhzsjewpjgjfi/auth/providers)
+- In Supabase **URL Configuration**, set Site URL to your production URL and add redirect URLs:
   - `http://localhost:3000/auth/callback`
   - `https://notebooklm-clone-dun.vercel.app/auth/callback`
 

@@ -24,25 +24,40 @@ const DiscoverState = Annotation.Root({
 });
 
 const rankResponseSchema = z.object({
-  candidates: z.array(
+  rankings: z.array(
     z.object({
-      url: z.string(),
+      index: z.number().int().min(1),
       relevanceScore: z.number().min(0).max(1),
     }),
   ),
 });
+
+const buildFallbackCandidates = (searchResults: TavilySearchResult[]) =>
+  searchResults.map((result) => ({
+    title: result.title,
+    url: result.url,
+    snippet: result.snippet,
+    relevanceScore: 0.5,
+  }));
 
 const refineQuery = async (state: typeof DiscoverState.State) => {
   if (!hasOpenRouterEnv()) {
     return { refinedQuery: state.query };
   }
 
-  const response = await generateStructuredJson(
-    `Rewrite this source-discovery query for web search. Notebook title: "${state.notebookTitle}". Original query: "${state.query}". Return JSON: {"query":"..."}`,
-    z.object({ query: z.string() }),
-  );
+  try {
+    const response = await generateStructuredJson(
+      `Rewrite the query field for web source discovery. Input: ${JSON.stringify({
+        notebookTitle: state.notebookTitle,
+        query: state.query,
+      })}. Return JSON: {"query":"..."}`,
+      z.object({ query: z.string() }),
+    );
 
-  return { refinedQuery: response.query.trim() || state.query };
+    return { refinedQuery: response.query.trim() || state.query };
+  } catch {
+    return { refinedQuery: state.query };
+  }
 };
 
 const searchWebNode = async (state: typeof DiscoverState.State) => {
@@ -57,40 +72,37 @@ const rankResults = async (state: typeof DiscoverState.State) => {
   }
 
   if (!hasOpenRouterEnv()) {
-    return {
-      candidates: state.searchResults.map((result) => ({
+    return { candidates: buildFallbackCandidates(state.searchResults) };
+  }
+
+  try {
+    const response = await generateStructuredJson(
+      `Rank these web results by 1-based index for notebook ${JSON.stringify(state.notebookTitle)} and query ${JSON.stringify(state.query)}. Return JSON {"rankings":[{"index":1,"relevanceScore":0.0}]}. Include every index once. Results:\n${state.searchResults
+        .map(
+          (result, index) =>
+            `${index + 1}. ${result.title.slice(0, 120)}\nURL: ${result.url}`,
+        )
+        .join("\n\n")}`,
+      rankResponseSchema,
+    );
+
+    const scoreByIndex = new Map(
+      response.rankings.map(({ index, relevanceScore }) => [index, relevanceScore]),
+    );
+
+    const candidates = state.searchResults
+      .map((result, index) => ({
         title: result.title,
         url: result.url,
         snippet: result.snippet,
-        relevanceScore: 0.5,
-      })),
-    };
+        relevanceScore: scoreByIndex.get(index + 1) ?? 0.3,
+      }))
+      .sort((left, right) => right.relevanceScore - left.relevanceScore);
+
+    return { candidates };
+  } catch {
+    return { candidates: buildFallbackCandidates(state.searchResults) };
   }
-
-  const response = await generateStructuredJson(
-    `Rank these web results for notebook "${state.notebookTitle}" and query "${state.query}". Return JSON {"candidates":[{"url":"...","relevanceScore":0.0}]}. Results:\n${state.searchResults
-      .map(
-        (result, index) =>
-          `${index + 1}. ${result.title}\nURL: ${result.url}\nSnippet: ${result.snippet}`,
-      )
-      .join("\n\n")}`,
-    rankResponseSchema,
-  );
-
-  const scoreByUrl = new Map(
-    response.candidates.map(({ url, relevanceScore }) => [url, relevanceScore]),
-  );
-
-  const candidates = state.searchResults
-    .map((result) => ({
-      title: result.title,
-      url: result.url,
-      snippet: result.snippet,
-      relevanceScore: scoreByUrl.get(result.url) ?? 0.3,
-    }))
-    .sort((left, right) => right.relevanceScore - left.relevanceScore);
-
-  return { candidates };
 };
 
 const discoverGraph = new StateGraph(DiscoverState)
