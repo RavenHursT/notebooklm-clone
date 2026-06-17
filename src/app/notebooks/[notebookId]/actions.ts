@@ -1,10 +1,10 @@
 "use server";
 
 import { after } from "next/server";
-import { revalidatePath } from "next/cache";
 
 import { runDiscoverSources } from "@/lib/agents/discover-sources";
 import { hasTavilyEnv } from "@/lib/ai/models";
+import { revalidateNotebookWorkspace } from "@/lib/notebooks/revalidate";
 import {
   addSourceFromUrlInputSchema,
   registerUploadedDocumentInputSchema,
@@ -38,7 +38,7 @@ export type DiscoverActionState = {
 };
 
 const revalidateNotebookDocuments = (notebookId: string) => {
-  revalidatePath(`/notebooks/${notebookId}`);
+  revalidateNotebookWorkspace(notebookId);
 };
 
 export const registerUploadedDocument = async (

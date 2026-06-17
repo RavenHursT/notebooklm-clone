@@ -2,7 +2,7 @@ export const LoadingEllipsis = () => (
   <span
     className="
       inline-flex
-      w-[1.25rem]
+      w-5
       justify-start
     "
     aria-hidden

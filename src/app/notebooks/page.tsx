@@ -12,6 +12,7 @@ import {
 
 import { signOut } from "@/app/(auth)/actions";
 import { CreateNotebookForm } from "@/app/notebooks/create-notebook-form";
+import { getNotebookWorkspacePath } from "@/lib/notebooks/paths";
 import { listNotebooksForUser } from "@/lib/db/queries/notebooks";
 
 const NotebooksPage = async () => {
@@ -108,7 +109,7 @@ const NotebooksPage = async () => {
         >
           {notebooks.map((notebook) => (
             <li key={notebook.id}>
-              <Link href={`/notebooks/${notebook.id}`}>
+              <Link href={getNotebookWorkspacePath(notebook.id)}>
                 <Card
                   className="
                     transition-colors

@@ -7,8 +7,8 @@ A NotebookLM-style app: upload documents, chat with grounded RAG answers, and ge
 - Next.js 16 (App Router), React 19, TypeScript
 - Tailwind CSS 4 + shadcn/ui
 - Supabase (`nlm` schema, Auth, Storage, pgvector)
-- OpenRouter + Vercel AI SDK — Phase 3+
-- LangGraph agent orchestration — Phase 4+
+- OpenRouter + Vercel AI SDK — Phase 4 chat streaming
+- LangGraph agent orchestration — Phases 3–4
 
 ## Auth (Phase 2)
 
@@ -19,6 +19,14 @@ A NotebookLM-style app: upload documents, chat with grounded RAG answers, and ge
 - In Supabase **URL Configuration**, set Site URL to your production URL and add redirect URLs:
   - `http://localhost:3000/auth/callback`
   - `https://notebooklm-clone-dun.vercel.app/auth/callback`
+
+## Chat (Phase 4)
+
+- Grounded RAG chat with streaming responses via OpenRouter and the Vercel AI SDK
+- Inline citations like `[source: documentName#chunkIndex]` plus source excerpts
+- Thread sidebar with persisted history in `nlm.chat_threads` and `nlm.chat_messages`
+- Ask `find sources about …` in chat to run Tavily discovery and add links to the notebook
+- Requires `OPENROUTER_API_KEY` for chat and embeddings; `TAVILY_API_KEY` for chat-triggered discovery
 
 ## Documents (Phase 3)
 

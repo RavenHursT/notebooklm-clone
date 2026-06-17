@@ -11,6 +11,12 @@ export const getOpenRouterModels = () => ({
   fallback: process.env.OPENROUTER_MODEL_FALLBACK ?? "openrouter/free",
 });
 
+export const getChatModelChain = () => {
+  const { chat, chatFallback, fallback } = getOpenRouterModels();
+
+  return [...new Set([chat, chatFallback, fallback])];
+};
+
 export const getIngestModelChain = () => {
   const { ingest, chatFallback, fallback } = getOpenRouterModels();
 

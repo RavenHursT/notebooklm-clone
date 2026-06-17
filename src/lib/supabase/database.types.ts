@@ -198,3 +198,5 @@ export type Database = {
 };
 
 export type Notebook = Database["nlm"]["Tables"]["notebooks"]["Row"];
+export type ChatThread = Database["nlm"]["Tables"]["chat_threads"]["Row"];
+export type ChatMessage = Database["nlm"]["Tables"]["chat_messages"]["Row"];

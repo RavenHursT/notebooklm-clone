@@ -25,8 +25,8 @@ export type {
   SourceOrigin,
 } from "./notebook";
 
-export { chatRequestSchema, citationSchema } from "./chat";
-export type { ChatRequest, Citation } from "./chat";
+export { chatRequestSchema, chatApiRequestSchema, citationSchema, chatDiscoverPayloadSchema } from "./chat";
+export type { ChatRequest, ChatApiRequest, Citation, ChatDiscoverPayload } from "./chat";
 
 export {
   artifactTypeSchema,
