@@ -12,7 +12,7 @@ import {
 
 import { signOut } from "@/app/(auth)/actions";
 import { CreateNotebookForm } from "@/app/notebooks/create-notebook-form";
-import { getNotebookWorkspacePath } from "@/lib/notebooks/paths";
+import { NotebookListItem } from "@/components/notebooks/notebook-list-item";
 import { listNotebooksForUser } from "@/lib/db/queries/notebooks";
 
 const NotebooksPage = async () => {
@@ -109,21 +109,7 @@ const NotebooksPage = async () => {
         >
           {notebooks.map((notebook) => (
             <li key={notebook.id}>
-              <Link href={getNotebookWorkspacePath(notebook.id)}>
-                <Card
-                  className="
-                    transition-colors
-                    hover:bg-muted/40
-                  "
-                >
-                  <CardHeader>
-                    <CardTitle className="text-lg">{notebook.title}</CardTitle>
-                    <CardDescription>
-                      Created {new Date(notebook.created_at).toLocaleDateString()}
-                    </CardDescription>
-                  </CardHeader>
-                </Card>
-              </Link>
+              <NotebookListItem notebook={notebook} />
             </li>
           ))}
         </ul>

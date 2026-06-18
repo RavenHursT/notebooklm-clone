@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BookOpen, Sparkles } from "lucide-react";
 
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -9,8 +9,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { DbNotConnectedCard } from "@/components/db-not-connected-card";
 
-import { getMissingEnvVarMessage } from "@/lib/env-setup";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
 
 const HomePage = () => {
@@ -99,67 +99,58 @@ const HomePage = () => {
           </p>
         </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle
+        {supabaseConfigured ? (
+          <Card>
+            <CardHeader>
+              <CardTitle
+                className="
+                  flex
+                  items-center
+                  gap-2
+                "
+              >
+                <Sparkles className="size-4" />
+                Ready to use
+              </CardTitle>
+              <CardDescription>
+                Upload sources, chat with grounded answers, and generate studio
+                artifacts from your notebooks.
+              </CardDescription>
+            </CardHeader>
+            <CardContent
               className="
                 flex
-                items-center
-                gap-2
+                flex-col
+                gap-3
               "
             >
-              <Sparkles className="size-4" />
-              Phase 3 complete
-            </CardTitle>
-            <CardDescription>
-              Supabase Auth (email + Google), the isolated nlm schema, RLS, notebook
-              management, and document upload with RAG ingest are ready. Chat and Studio arrive next.
-            </CardDescription>
-          </CardHeader>
-          <CardContent
-            className="
-              flex
-              flex-col
-              gap-3
-            "
-          >
-            {supabaseConfigured ? (
-              <>
-                <Link href="/notebooks" className={buttonVariants()}>
-                  Open notebooks
-                </Link>
-                <div
-                  className="
-                    flex
-                    gap-2
-                  "
+              <Link href="/notebooks" className={buttonVariants()}>
+                Open notebooks
+              </Link>
+              <div
+                className="
+                  flex
+                  gap-2
+                "
+              >
+                <Link
+                  href="/login"
+                  className={buttonVariants({ variant: "outline", className: "flex-1" })}
                 >
-                  <Link
-                    href="/login"
-                    className={buttonVariants({ variant: "outline", className: "flex-1" })}
-                  >
-                    Log in
-                  </Link>
-                  <Link
-                    href="/signup"
-                    className={buttonVariants({ variant: "outline", className: "flex-1" })}
-                  >
-                    Sign up
-                  </Link>
-                </div>
-              </>
-            ) : (
-              <>
-                <Button disabled>Open notebooks</Button>
-                <p className="text-muted-foreground text-xs">
-                  {getMissingEnvVarMessage(
-                    "NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
-                  )}
-                </p>
-              </>
-            )}
-          </CardContent>
-        </Card>
+                  Log in
+                </Link>
+                <Link
+                  href="/signup"
+                  className={buttonVariants({ variant: "outline", className: "flex-1" })}
+                >
+                  Sign up
+                </Link>
+              </div>
+            </CardContent>
+          </Card>
+        ) : (
+          <DbNotConnectedCard />
+        )}
       </div>
     </main>
   );

@@ -3,7 +3,15 @@
 import { revalidatePath } from "next/cache";
 
 import { createClient } from "@/lib/supabase/server";
-import { createNotebookInputSchema } from "@/lib/schemas";
+import {
+  createNotebookInputSchema,
+  deleteNotebookInputSchema,
+  updateNotebookInputSchema,
+} from "@/lib/schemas";
+import {
+  deleteNotebookForUser,
+  updateNotebookForUser,
+} from "@/lib/db/queries/notebooks";
 
 export type NotebookActionState = {
   error?: string;
@@ -38,6 +46,55 @@ export const createNotebook = async (
 
   if (error) {
     return { error: error.message };
+  }
+
+  revalidatePath("/notebooks");
+  return { success: true };
+};
+
+export const renameNotebook = async (
+  _prevState: NotebookActionState,
+  formData: FormData,
+): Promise<NotebookActionState> => {
+  const parsed = updateNotebookInputSchema.safeParse({
+    notebookId: formData.get("notebookId"),
+    title: formData.get("title"),
+  });
+
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
+  }
+
+  try {
+    await updateNotebookForUser(parsed.data.notebookId, parsed.data.title);
+  } catch (error) {
+    return {
+      error: error instanceof Error ? error.message : "Failed to rename notebook.",
+    };
+  }
+
+  revalidatePath("/notebooks");
+  return { success: true };
+};
+
+export const deleteNotebook = async (
+  _prevState: NotebookActionState,
+  formData: FormData,
+): Promise<NotebookActionState> => {
+  const parsed = deleteNotebookInputSchema.safeParse({
+    notebookId: formData.get("notebookId"),
+  });
+
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
+  }
+
+  try {
+    await deleteNotebookForUser(parsed.data.notebookId);
+  } catch (error) {
+    return {
+      error: error instanceof Error ? error.message : "Failed to delete notebook.",
+    };
   }
 
   revalidatePath("/notebooks");

@@ -8,6 +8,19 @@ export const createNotebookInputSchema = z.object({
 
 export type CreateNotebookInput = z.infer<typeof createNotebookInputSchema>;
 
+export const updateNotebookInputSchema = z.object({
+  notebookId: z.uuid(),
+  title: z.string().trim().min(1, "Title is required").max(120),
+});
+
+export type UpdateNotebookInput = z.infer<typeof updateNotebookInputSchema>;
+
+export const deleteNotebookInputSchema = z.object({
+  notebookId: z.uuid(),
+});
+
+export type DeleteNotebookInput = z.infer<typeof deleteNotebookInputSchema>;
+
 export const uploadDocumentInputSchema = z.object({
   notebookId: z.uuid(),
   name: z.string().trim().min(1).max(255),

@@ -38,3 +38,52 @@ export const getNotebookById = async (notebookId: string) => {
 
   return data;
 };
+
+export const updateNotebookForUser = async (
+  notebookId: string,
+  title: string,
+) => {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    throw new Error("You must be logged in to update a notebook.");
+  }
+
+  const { data, error } = await supabase
+    .from("notebooks")
+    .update({ title })
+    .eq("id", notebookId)
+    .eq("user_id", user.id)
+    .select("*")
+    .single();
+
+  if (error) {
+    throw error;
+  }
+
+  return data;
+};
+
+export const deleteNotebookForUser = async (notebookId: string) => {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    throw new Error("You must be logged in to delete a notebook.");
+  }
+
+  const { error } = await supabase
+    .from("notebooks")
+    .delete()
+    .eq("id", notebookId)
+    .eq("user_id", user.id);
+
+  if (error) {
+    throw error;
+  }
+};

@@ -2,6 +2,8 @@ import { z } from "zod";
 
 export {
   createNotebookInputSchema,
+  updateNotebookInputSchema,
+  deleteNotebookInputSchema,
   uploadDocumentInputSchema,
   registerUploadedDocumentInputSchema,
   deleteDocumentInputSchema,
@@ -14,6 +16,8 @@ export {
 } from "./notebook";
 export type {
   CreateNotebookInput,
+  UpdateNotebookInput,
+  DeleteNotebookInput,
   UploadDocumentInput,
   RegisterUploadedDocumentInput,
   DeleteDocumentInput,
