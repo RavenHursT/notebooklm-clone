@@ -2,12 +2,11 @@
 
 import { Loader2, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useActionState, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import {
   deleteNotebookArtifact,
-  type StudioActionState,
 } from "@/app/notebooks/[notebookId]/studio-actions";
 import { Button } from "@/components/ui/button";
 import {
@@ -55,8 +54,6 @@ const artifactLabels: Record<ArtifactType, string> = {
   report: "Report",
 };
 
-const initialDeleteState: StudioActionState = {};
-
 const formatArtifactLabel = (artifact: Artifact) => {
   const date = new Date(artifact.created_at).toLocaleString();
 
@@ -82,19 +79,29 @@ const ArtifactListItem = ({
 }: ArtifactListItemProps) => {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [deleteState, deleteAction, isDeleting] = useActionState(
-    deleteNotebookArtifact,
-    initialDeleteState,
-  );
+  const [deleteError, setDeleteError] = useState<string | undefined>();
+  const [isDeleting, setIsDeleting] = useState(false);
 
-  useEffect(() => {
-    if (deleteState.success) {
+  const handleDeleteSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    setIsDeleting(true);
+    setDeleteError(undefined);
+
+    const result = await deleteNotebookArtifact({}, formData);
+
+    setIsDeleting(false);
+
+    if (result.success) {
       onDeleted(artifact.id);
       setOpen(false);
       toast.success(`${artifactLabels[artifact.type]} deleted.`);
       router.refresh();
+      return;
     }
-  }, [artifact.id, artifact.type, deleteState.success, onDeleted, router]);
+
+    setDeleteError(result.error);
+  };
 
   return (
     <div
@@ -144,11 +151,7 @@ const ArtifactListItem = ({
               Remove this {artifactLabels[artifact.type].toLowerCase()} from the notebook?
             </DialogDescription>
           </DialogHeader>
-          <form
-            action={async (formData) => {
-              await deleteAction(formData);
-            }}
-          >
+          <form onSubmit={handleDeleteSubmit}>
             <input type="hidden" name="artifactId" value={artifact.id} />
             <input type="hidden" name="notebookId" value={notebookId} />
             <DialogFooter>
@@ -159,8 +162,8 @@ const ArtifactListItem = ({
                 {isDeleting ? "Deleting..." : "Delete"}
               </Button>
             </DialogFooter>
-            {deleteState.error ? (
-              <p className="text-destructive mt-3 text-sm">{deleteState.error}</p>
+            {deleteError ? (
+              <p className="text-destructive mt-3 text-sm">{deleteError}</p>
             ) : null}
           </form>
         </DialogContent>
@@ -174,13 +177,18 @@ export const StudioWorkspace = ({
   initialArtifacts,
   openRouterConfigured,
 }: StudioWorkspaceProps) => {
-  const router = useRouter();
   const [artifacts, setArtifacts] = useState(initialArtifacts);
+  const [prevInitialArtifacts, setPrevInitialArtifacts] = useState(initialArtifacts);
   const [selectedArtifactId, setSelectedArtifactId] = useState(
     initialArtifacts[0]?.id ?? null,
   );
   const [generatingType, setGeneratingType] = useState<ArtifactType | null>(null);
   const notifiedTerminalArtifactIds = useRef(new Set<string>());
+
+  if (initialArtifacts !== prevInitialArtifacts) {
+    setPrevInitialArtifacts(initialArtifacts);
+    setArtifacts((current) => mergeArtifactLists(current, initialArtifacts));
+  }
 
   const selectedArtifact = useMemo(
     () => artifacts.find((artifact) => artifact.id === selectedArtifactId) ?? null,
@@ -191,10 +199,6 @@ export const StudioWorkspace = ({
     () => artifacts.find((artifact) => isActiveArtifact(artifact)) ?? null,
     [artifacts],
   );
-
-  useEffect(() => {
-    setArtifacts((current) => mergeArtifactLists(current, initialArtifacts));
-  }, [initialArtifacts]);
 
   const upsertArtifact = useCallback((artifact: Artifact) => {
     setArtifacts((current) => {
@@ -274,10 +278,12 @@ export const StudioWorkspace = ({
   );
 
   const upsertArtifactRef = useRef(upsertArtifact);
-  upsertArtifactRef.current = upsertArtifact;
-
   const handleTerminalArtifactRef = useRef(handleTerminalArtifact);
-  handleTerminalArtifactRef.current = handleTerminalArtifact;
+
+  useEffect(() => {
+    upsertArtifactRef.current = upsertArtifact;
+    handleTerminalArtifactRef.current = handleTerminalArtifact;
+  });
 
   useEffect(() => {
     const supabase = createClient();

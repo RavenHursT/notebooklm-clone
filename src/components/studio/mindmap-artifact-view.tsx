@@ -45,12 +45,11 @@ const MermaidCanvas = ({
   } | null>(null);
   const [panOffset, setPanOffset] = useState({ x: 0, y: 0 });
   const panOffsetRef = useRef(panOffset);
-  panOffsetRef.current = panOffset;
   const [isDragging, setIsDragging] = useState(false);
 
   useEffect(() => {
-    setPanOffset({ x: 0, y: 0 });
-  }, [svgMarkup]);
+    panOffsetRef.current = panOffset;
+  }, [panOffset]);
 
   useEffect(() => {
     const content = contentRef.current;
@@ -261,12 +260,14 @@ export const MindMapArtifactView = ({ mermaid }: MindMapArtifactViewProps) => {
     };
   }, [sanitizedMermaid]);
 
-  useEffect(() => {
-    if (expanded) {
+  const handleExpandedChange = (open: boolean) => {
+    setExpanded(open);
+
+    if (open) {
       setOverlayZoom(1);
       setOverlayViewKey((current) => current + 1);
     }
-  }, [expanded]);
+  };
 
   const handleResetView = () => {
     setOverlayZoom(1);
@@ -307,6 +308,7 @@ export const MindMapArtifactView = ({ mermaid }: MindMapArtifactViewProps) => {
             "
           >
             <MermaidCanvas
+              key={svgMarkup}
               svgMarkup={svgMarkup}
               zoom={previewZoom}
               onZoomChange={setPreviewZoom}
@@ -386,7 +388,7 @@ export const MindMapArtifactView = ({ mermaid }: MindMapArtifactViewProps) => {
       >
         Download Mermaid source
       </button>
-      <Dialog open={expanded} onOpenChange={setExpanded}>
+      <Dialog open={expanded} onOpenChange={handleExpandedChange}>
         <DialogContent
           showCloseButton={false}
           className="
