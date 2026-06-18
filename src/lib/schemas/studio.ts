@@ -15,6 +15,13 @@ export const studioGenerateRequestSchema = z.object({
 
 export type StudioGenerateRequest = z.infer<typeof studioGenerateRequestSchema>;
 
+export const deleteArtifactInputSchema = z.object({
+  artifactId: z.uuid(),
+  notebookId: z.uuid(),
+});
+
+export type DeleteArtifactInput = z.infer<typeof deleteArtifactInputSchema>;
+
 export const summaryArtifactSchema = z.object({
   title: z.string(),
   overview: z.string(),
@@ -51,3 +58,9 @@ export const reportArtifactSchema = z.object({
   title: z.string(),
   markdown: z.string(),
 });
+
+export type SummaryArtifact = z.infer<typeof summaryArtifactSchema>;
+export type MindMapArtifact = z.infer<typeof mindMapArtifactSchema>;
+export type QuizArtifact = z.infer<typeof quizArtifactSchema>;
+export type FlashcardsArtifact = z.infer<typeof flashcardsArtifactSchema>;
+export type ReportArtifact = z.infer<typeof reportArtifactSchema>;

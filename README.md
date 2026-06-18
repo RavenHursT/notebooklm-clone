@@ -8,7 +8,7 @@ A NotebookLM-style app: upload documents, chat with grounded RAG answers, and ge
 - Tailwind CSS 4 + shadcn/ui
 - Supabase (`nlm` schema, Auth, Storage, pgvector)
 - OpenRouter + Vercel AI SDK — Phase 4 chat streaming
-- LangGraph agent orchestration — Phases 3–4
+- LangGraph agent orchestration — Phases 3–5
 
 ## Auth (Phase 2)
 
@@ -27,6 +27,16 @@ A NotebookLM-style app: upload documents, chat with grounded RAG answers, and ge
 - Thread sidebar with persisted history in `nlm.chat_threads` and `nlm.chat_messages`
 - Ask `find sources about …` in chat to run Tavily discovery and add links to the notebook
 - Requires `OPENROUTER_API_KEY` for chat and embeddings; `TAVILY_API_KEY` for chat-triggered discovery
+
+## Studio (Phase 5.5)
+
+- Generate summary, mind map, quiz, flashcards, and report artifacts from notebook sources
+- Vercel Workflow pipeline with mandatory step-split: load summaries → retrieve chunks → assemble context → generate (report uses outline + body steps) → validate → critique → persist
+- POST `/api/studio/generate` returns immediately; each step runs as its own durable invocation (≤300s on Hobby)
+- Supabase Realtime push updates on `nlm.artifacts` for progress stages and completion toasts
+- Delete artifacts from the Studio history list (including in-flight jobs)
+- Requires `OPENROUTER_API_KEY` and `SUPABASE_SECRET_KEY` (service role for workflow DB writes)
+- Inspect workflow runs locally with `npx workflow inspect runs` or `npx workflow web`
 
 ## Documents (Phase 3)
 

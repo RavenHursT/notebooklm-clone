@@ -59,7 +59,7 @@ const NotebookLayout = async ({ children, params }: NotebookLayoutProps) => {
       >
         <h1 className="text-2xl font-semibold tracking-tight">{notebook.title}</h1>
         <p className="text-muted-foreground text-sm">
-          Manage sources, chat with grounded answers, and generate studio artifacts in Phase 5.
+          Manage sources, chat with grounded answers, and generate studio artifacts.
         </p>
       </div>
 

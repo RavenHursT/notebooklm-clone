@@ -1,19 +1,15 @@
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { StudioPanel } from "@/components/studio/studio-panel";
 
-const NotebookStudioPage = () => (
-  <Card>
-    <CardHeader>
-      <CardTitle>Studio</CardTitle>
-      <CardDescription>Artifact generation lands in Phase 5.</CardDescription>
-    </CardHeader>
-    <CardContent />
-  </Card>
-);
+export const dynamic = "force-dynamic";
+
+type NotebookStudioPageProps = {
+  params: Promise<{ notebookId: string }>;
+};
+
+const NotebookStudioPage = async ({ params }: NotebookStudioPageProps) => {
+  const { notebookId } = await params;
+
+  return <StudioPanel notebookId={notebookId} />;
+};
 
 export default NotebookStudioPage;

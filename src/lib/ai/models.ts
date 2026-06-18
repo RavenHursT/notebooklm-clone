@@ -7,7 +7,9 @@ export const getOpenRouterModels = () => ({
   chatFallback:
     process.env.OPENROUTER_CHAT_MODEL_FALLBACK ?? "google/gemma-4-26b-a4b-it:free",
   studio: process.env.OPENROUTER_STUDIO_MODEL ?? "openai/gpt-oss-120b:free",
-  critique: process.env.OPENROUTER_CRITIQUE_MODEL ?? "openai/gpt-oss-120b:free",
+  studioFallback:
+    process.env.OPENROUTER_STUDIO_MODEL_FALLBACK ?? "nex-agi/nex-n2-pro:free",
+  critique: process.env.OPENROUTER_CRITIQUE_MODEL ?? "openai/gpt-oss-20b:free",
   fallback: process.env.OPENROUTER_MODEL_FALLBACK ?? "openrouter/free",
 });
 
@@ -15,6 +17,12 @@ export const getChatModelChain = () => {
   const { chat, chatFallback, fallback } = getOpenRouterModels();
 
   return [...new Set([chat, chatFallback, fallback])];
+};
+
+export const getStudioModelChain = () => {
+  const { studio, studioFallback, fallback } = getOpenRouterModels();
+
+  return [...new Set([studio, studioFallback, fallback])];
 };
 
 export const getIngestModelChain = () => {

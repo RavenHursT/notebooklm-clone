@@ -25,7 +25,7 @@ export const NotebookWorkspaceNav = ({ notebookId }: NotebookWorkspaceNavProps) 
   const items: NavItem[] = [
     { label: "Sources", href: getNotebookSourcesPath(notebookId) },
     { label: "Chat", href: getNotebookChatPath(notebookId) },
-    { label: "Studio", href: getNotebookStudioPath(notebookId), disabled: true },
+    { label: "Studio", href: getNotebookStudioPath(notebookId) },
   ];
 
   return (
